@@ -8,13 +8,13 @@ used to produce a 12-month-ahead forecast with a prediction interval.
 ## Objective
 
 Give an operations/capacity-planning team a defensible forecast of total monthly A&E
-attendances for the next 12 months, with an honest sense of how much to trust it — not
+attendances for the next 12 months, with an honest sense of how much to trust it - not
 just a single number, but a comparison of methods and an uncertainty band around the
 final forecast.
 
 ## Dataset
 
-[NHS England: A&E Attendances and Emergency Admissions](https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/) —
+[NHS England: A&E Attendances and Emergency Admissions](https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/) -
 the official monthly time series of total A&E attendances across all NHS and independent
 sector providers in England, August 2010 to present (190 months at the time this was
 built). A snapshot of the raw spreadsheet is committed in `data/raw/`; `src/fetch_data.py`
@@ -23,7 +23,7 @@ turns it into the tidy CSV everything else reads.
 ## Method
 
 - **Target**: total monthly A&E attendances (all department types), England-wide.
-- **Split**: chronological — the last 12 months are held out as a test set, everything
+- **Split**: chronological - the last 12 months are held out as a test set, everything
   before that is training data. No random shuffling, since a real forecast never has
   access to data from after the point it's made.
 - **Models compared**: seasonal naive baseline, Holt-Winters exponential smoothing,
