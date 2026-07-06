@@ -7,7 +7,7 @@ months in advance, and those decisions are only as good as the demand forecast b
 them. Get the forecast wrong in one direction and a department is overstaffed against
 attendances that never arrive; get it wrong in the other and it's caught short during a
 genuine surge. This project builds and compares several standard forecasting approaches
-for one core operational number — total monthly A&E attendances across England — and is
+for one core operational number - total monthly A&E attendances across England - and is
 explicit about how much uncertainty to attach to the final forecast, rather than
 presenting a single confident-looking line.
 
@@ -16,7 +16,7 @@ presenting a single confident-looking line.
 **Dataset.** [NHS England: A&E Attendances and Emergency Admissions](https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/),
 the official monthly time series published by NHS England: total A&E attendances across
 all NHS and independent sector providers, August 2010 to May 2026 (190 months). This
-project forecasts the **total attendances** series only — the same file also breaks
+project forecasts the **total attendances** series only - the same file also breaks
 attendances down by department type (Type 1 major A&E, Type 2 single-specialty, Type 3
 minor injury units) and gives emergency admission counts, which are kept in the processed
 CSV for reference but not modelled separately, since one well-evaluated target is more
@@ -25,7 +25,7 @@ useful here than several shallow ones.
 **Split.** Chronological, not random: the last 12 months (June 2025 – May 2026) are held
 out as a test set, and every model is trained only on the 178 months before that. A
 random train/test split would let a model "see" months from after its supposed forecast
-origin during training — not a situation a real forecast is ever in.
+origin during training - not a situation a real forecast is ever in.
 
 **Models compared.**
 - *Seasonal naive*: forecasts each month as whatever the same calendar month did a year
@@ -35,13 +35,13 @@ origin during training — not a situation a real forecast is ever in.
   AIC), with a COVID-period exogenous flag (see below).
 - *Gradient boosting*: a tree-based regressor on engineered lag and calendar features
   (last month's value, same-month-last-year value, a 3-month rolling average, a
-  cyclical month-of-year encoding, and a linear time trend), forecast recursively —
+  cyclical month-of-year encoding, and a linear time trend), forecast recursively -
   each month's prediction feeds into the next month's lag features, rather than using
   the true future values as inputs, which would make the evaluation unrealistically easy.
 
 **Handling COVID.** England's national lockdown from 23 March 2020 collapsed attendances
 by over 50% at the April 2020 trough, with a second, smaller dip in Jan/Feb 2021 during
-the second lockdown (see the time series below) — a genuine one-off shock, not a change
+the second lockdown (see the time series below) - a genuine one-off shock, not a change
 in the underlying seasonal pattern. SARIMAX was given a binary "COVID period" regressor
 (March 2020 – February 2021) so it can absorb that stretch as a level shift instead of
 letting 11 months of collapsed demand distort its estimate of what a normal year looks
@@ -67,10 +67,10 @@ The left panel (raw monthly totals, COVID months excluded) makes February look l
 quietest month of the year. That's a misleading read: February has 2–3 fewer days than
 most other months, so part of its lower *total* is simply fewer days to accumulate
 attendances on. Dividing by each month's actual day count (right panel) tells a different
-story — day-to-day demand is actually lowest in **January and August**, and highest in
+story - day-to-day demand is actually lowest in **January and August**, and highest in
 **May–July**. The "winter pressure" reported every year in the news is real, but it's
 primarily about emergency *admissions*, bed occupancy and ambulance handover delays with a
-sicker case mix — not about a spike in the raw number of people walking through A&E doors,
+sicker case mix - not about a spike in the raw number of people walking through A&E doors,
 which if anything dips slightly in the depths of winter (January) rather than peaking then.
 
 ### Model comparison on the 12-month test window
@@ -86,13 +86,13 @@ which if anything dips slightly in the depths of winter (January) rather than pe
 | **SARIMA** | **29,800** | **36,100** | **1.29%** |
 | Gradient boosting | 58,200 | 65,300 | 2.48% |
 
-*(MAE/RMSE: typical forecast error in raw attendance counts — RMSE weights large misses
+*(MAE/RMSE: typical forecast error in raw attendance counts - RMSE weights large misses
 more heavily than MAE. MAPE: the same error as a percentage, which is easier to judge
 against operational targets that are themselves expressed as percentages.)*
 
 SARIMA is a clear winner, at roughly half the error of every other model. This isn't
 because SARIMA is inherently a stronger model architecture than gradient boosting for
-this kind of data — with under 200 monthly observations, none of these models had much
+this kind of data - with under 200 monthly observations, none of these models had much
 data to learn from, and the gap is plausibly explained by the COVID adjustment more than
 anything else: SARIMA was the only model given a mechanism to treat 2020–21 as a one-off
 shock rather than folding it into its learned seasonal pattern. Both baselines, and the
@@ -123,20 +123,20 @@ The forecast (refit on the full 190-month history, SARIMA selected as the best m
 above) continues the trend and seasonal pattern already visible in recent years, with
 February 2027 the lowest month and March/May the highest, consistent with the
 day-of-month-adjusted seasonality discussed above. The interval widens for months further
-from the last observed data point — SARIMA compounds its own uncertainty forward, so a
-forecast for next spring is honestly less certain than one for next month — reaching
+from the last observed data point - SARIMA compounds its own uncertainty forward, so a
+forecast for next spring is honestly less certain than one for next month - reaching
 roughly ±20% of the point forecast by May 2027 versus roughly ±9.5% for June 2026.
 
 ## Discussion
 
 At under 200 monthly data points, none of the four models had a large amount of history
 to learn from, which is part of why the simplest baseline (seasonal naive) wasn't far
-behind two of the three more sophisticated approaches — a useful reminder that model
+behind two of the three more sophisticated approaches - a useful reminder that model
 sophistication doesn't automatically buy accuracy on a small, noisy series. What did buy
 a clear improvement here was a comparatively simple, targeted structural choice: telling
 SARIMA explicitly which months were disrupted by COVID, rather than asking any model to
 infer that from the data alone. That's arguably the main practical lesson of this
-project — for operational forecasting on real-world series with known one-off shocks
+project - for operational forecasting on real-world series with known one-off shocks
 (a pandemic, a strike, a major system outage), encoding that domain knowledge directly
 into the model is likely to matter more than which forecasting algorithm is used.
 
@@ -151,14 +151,14 @@ into the model is likely to matter more than which forecasting algorithm is used
   gap between SARIMA and the other models, while large, is based on one test period
   rather than an average over several.
 - **COVID flag is a judgement call.** The March 2020 – February 2021 window was chosen by
-  inspecting the plotted series, not by a statistical changepoint detection method — a
+  inspecting the plotted series, not by a statistical changepoint detection method - a
   reasonable start given how visually unambiguous the disruption is, but not a rigorously
   validated boundary.
 - **Gradient boosting hyperparameters were fixed, not tuned**, for the reasons noted in
-  [CODE.md](CODE.md) — there wasn't enough data left over for a proper tuning split
+  [CODE.md](CODE.md) - there wasn't enough data left over for a proper tuning split
   without further shrinking an already-small training set.
 - **No exogenous demand drivers** (e.g. flu surveillance data, temperature, bank
-  holidays) were used beyond calendar month and a COVID flag — these are plausible
+  holidays) were used beyond calendar month and a COVID flag - these are plausible
   sources of forecast improvement noted below.
 
 ## Future Work
